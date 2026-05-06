@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="slides-format" content="viewport">
+    <title>Scale the Business You Already Have — Pure Supplements</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-bg: #18181B;
+            --color-bg-deep: #0f0f11;
+            --color-surface: #27272A;
+            --color-text: #FAFAFA;
+            --color-text-secondary: #D4D4D8;
+            --color-text-muted: #71717A;
+            --color-accent-1: #3FE0C5;
+            --color-accent-2: #F2F4F7;
+            --color-accent-3: #E07B5C;
+            --color-glass-bg: rgba(255,255,255,0.05);
+            --color-glass-border: rgba(255,255,255,0.08);
+            --color-vignette: rgba(0,0,0,0.45);
+            --font-display: "Archivo Black", sans-serif;
+            --font-body: "DM Sans", sans-serif;
+        }
+    </style>
+    <style>
+        :root { --color-bg: #18181B; --color-text: #FAFAFA; --glow-color-rgb: 63,224,197; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { background: var(--color-bg); }
+        body { font-family: "DM Sans", sans-serif; color: var(--color-text); overflow: hidden; height: 100dvh; width: 100vw; }
+        .deck { width: 100vw; height: 100dvh; position: relative; }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.96); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; overflow: hidden; }
+        .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+        .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 480px; padding: 1.5rem 1.25rem 5rem; overflow-y: auto; max-height: 100dvh; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .slide > .content::-webkit-scrollbar { display: none; }
+        .slide.title-slide > .content { max-width: 480px; padding: 2rem 1.5rem 6rem; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100dvh; overflow: visible; }
+        .nav-controls { position: fixed; bottom: env(safe-area-inset-bottom, 16px); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 12px; z-index: 100; background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); padding: 8px 20px; border-radius: 40px; border: 1px solid rgba(255,255,255,0.08); }
+        .nav-btn { width: 36px; height: 36px; border: none; background: rgba(255,255,255,0.06); color: #3FE0C5; border-radius: 50%; font-size: 1.3rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; -webkit-tap-highlight-color: transparent; }
+        .nav-btn:active { background: rgba(63,224,197,0.15); }
+        .slide-dots { display: flex; gap: 7px; }
+        .slide-dots .dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.15); cursor: pointer; transition: background 0.3s, transform 0.3s; }
+        .slide-dots .dot.active { background: #3FE0C5; transform: scale(1.4); }
+        .slide-counter { font-size: 0.7rem; color: #71717A; min-width: 36px; text-align: center; }
+        .reveal { opacity: 0; transform: translateY(16px); }
+        @keyframes float-slow { 0%{transform:translate(0,0) scale(1)} 25%{transform:translate(30px,-25px) scale(1.08)} 50%{transform:translate(-20px,20px) scale(0.94)} 75%{transform:translate(25px,10px) scale(1.05)} 100%{transform:translate(0,0) scale(1)} }
+        @keyframes float-drift { 0%{transform:translate(0,0) scale(1)} 33%{transform:translate(-25px,-30px) scale(1.1)} 66%{transform:translate(20px,15px) scale(0.92)} 100%{transform:translate(0,0) scale(1)} }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+        @keyframes glow-pulse { 0%,100%{text-shadow:0 0 16px rgba(63,224,197,0.5),0 0 32px rgba(63,224,197,0.2)} 50%{text-shadow:0 0 24px rgba(63,224,197,0.8),0 0 48px rgba(63,224,197,0.3)} }
+        .glow-pulse { animation: glow-pulse 3s ease-in-out infinite; }
+        .gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(60px); animation: float-slow 10s ease-in-out infinite; }
+        .blob:nth-child(2) { animation: float-drift 14s ease-in-out infinite; }
+        .blob:nth-child(3) { animation: float-slow 18s ease-in-out infinite reverse; }
+        .slide::before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); background-repeat:repeat; background-size:256px; opacity:0.03; mix-blend-mode:overlay; }
+        .slide::after { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.45) 100%); }
+        .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 1.1rem; margin-bottom: 0.75rem; }
+        .card-accent { border-left: 3px solid #3FE0C5; }
+        .card-warn  { border-left: 3px solid #E07B5C; }
+        .card-muted { border-left: 3px solid rgba(255,255,255,0.15); }
+        .card-green { background: rgba(63,224,197,0.06); border-color: rgba(63,224,197,0.25); }
+        .card-orange { background: rgba(224,123,92,0.06); border-color: rgba(224,123,92,0.2); }
+        .stat-big { font-family: "Archivo Black", sans-serif; font-size: 2.6rem; line-height: 1; color: #3FE0C5; }
+        .grad-text { background: linear-gradient(135deg, #3FE0C5, #F2F4F7); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .label { font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: #3FE0C5; margin-bottom: 0.4rem; display: block; }
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; }
+        .particle-canvas, .particle-canvas-ambient { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+        .mouse-spotlight { position: fixed; inset: 0; z-index: 99; pointer-events: none; }
+        .safe-bottom { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 70px); }
+        .row-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.06); overflow: hidden; margin-top: 6px; }
+        .row-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg,#3FE0C5,#7FF5E0); width: 0%; transition: width 0.8s ease; }
+        @keyframes hint-fade { 0%{opacity:0.6} 80%{opacity:0} 100%{opacity:0} }
+        .swipe-hint { position: fixed; bottom: 58px; right: 18px; z-index: 101; font-size: 0.62rem; color: rgba(255,255,255,0.28); letter-spacing: 0.12em; text-transform: uppercase; animation: hint-fade 3s ease-out 2.5s forwards; pointer-events: none; }
+    </style>
+</head>
+<body>
+<div class="mouse-spotlight"></div>
+<div class="swipe-hint">swipe →</div>
+<div class="deck">
+
+<!-- ───────────────────────────────────────────── -->
+<!-- SLIDE 1: TITLE -->
+<!-- ───────────────────────────────────────────── -->
+<div class="slide title-slide active" data-slide="1">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:340px;height:340px;top:-100px;right:-80px;background:#3FE0C5;opacity:0.14;"></div>
+    <div class="blob" style="width:240px;height:240px;bottom:-80px;left:-60px;background:#E07B5C;opacity:0.11;"></div>
+    <div class="blob" style="width:160px;height:160px;top:45%;left:10%;background:#F2F4F7;opacity:0.06;"></div>
+  </div>
+  <canvas class="particle-canvas"></canvas>
+  <div class="content" style="text-align:center;padding-bottom:5rem;">
+    <div style="font-size:72px;animation:float 3s ease-in-out infinite;margin-bottom:1rem;" class="reveal">📲</div>
+    <h1 class="reveal grad-text" style="font-family:'Archivo Black',sans-serif;font-size:clamp(2rem,8vw,3rem);line-height:1.1;margin-bottom:1rem;">SCALE THE BUSINESS YOU ALREADY HAVE.</h1>
+    <p class="reveal" style="font-size:0.85rem;color:#71717A;letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.5rem;">Fix the SMS engine. Automate the manual work. Grow the list.</p>
+    <p class="reveal" style="font-size:0.72rem;color:#52525B;letter-spacing:0.12em;text-transform:uppercase;margin-top:1.5rem;">Prepared for <strong style="color:#A1A1AA;">Pure Supplements</strong></p>
+    <p class="reveal" style="font-size:0.7rem;color:#52525B;letter-spacing:0.1em;text-transform:uppercase;">May 2026</p>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<!-- SLIDE 2: WHERE YOU ARE NOW -->
+<!-- ───────────────────────────────────────────── -->
+<div class="slide" data-slide="2">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:280px;height:280px;top:-80px;right:-50px;background:#3FE0C5;opacity:0.07;"></div>
+    <div class="blob" style="width:200px;height:200px;bottom:-50px;left:-40px;background:#E07B5C;opacity:0.06;"></div>
+  </div>
+  <div class="content safe-bottom">
+    <span class="label reveal">02 / 08</span>
+    <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:1.6rem;color:#3FE0C5;margin-bottom:1.1rem;line-height:1.2;">WHERE YOU ARE NOW</h2>
+    <div class="card card-accent reveal">
+      <div style="font-size:1.3rem;margin-bottom:0.4rem;">✅</div>
+      <div style="font-family:'Archivo Black',sans-serif;font-size:0.85rem;margin-bottom:0.35rem;">You have the hard part</div>
+      <p style="font-size:0.8rem;color:#A1A1AA;line-height:1.6;">A website that converts and a text list full of real buyers who open and reply. Most brands spend years trying to build what you already have.</p>
+    </div>
+    <div class="card card-warn reveal">
+      <div style="font-size:1.3rem;margin-bottom:0.4rem;">⚙️</div>
+      <div style="font-family:'Archivo Black',sans-serif;font-size:0.85rem;margin-bottom:0.35rem;">But it runs by hand</div>
+      <p style="font-size:0.8rem;color:#A1A1AA;line-height:1.6;">Every message is written and sent one at a time. No automatic follow-ups, no reorder reminders — just you doing it all manually, every time.</p>
+    </div>
+    <div class="card card-muted reveal">
+      <div style="font-size:1.3rem;margin-bottom:0.4rem;">📉</div>
+      <div style="font-family:'Archivo Black',sans-serif;font-size:0.85rem;margin-bottom:0.35rem;">And the list has a ceiling</div>
+      <p style="font-size:0.8rem;color:#A1A1AA;line-height:1.6;">Without a way to add new people, the same list slowly gets smaller. We need to grow it while we make it earn more.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<!-- SLIDE 3: THE OPPORTUNITY (POUNDS) -->
+<!-- ───────────────────────────────────────────── -->
+<div class="slide" data-slide="3">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:300px;height:300px;top:-70px;left:-60px;background:#3FE0C5;opacity:0.09;"></div>
+    <div class="blob" style="width:200px;height:200px;bottom:-50px;right:-40px;background:#F2F4F7;opacity:0.06;"></div>
+  </div>
+  <div class="content safe-bottom">
+    <span class="label reveal">03 / 08</span>
+    <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:1.6rem;color:#3FE0C5;margin-bottom:0.25rem;line-height:1.2;">THE OPPORTUNITY</h2>
+    <p class="reveal" style="font-size:0.8rem;color:#71717A;margin-bottom:1.1rem;">Goal: scale toward 2× revenue or run-rate by Month 3.</p>
+
+    <!-- BIG HEADLINE NUMBER -->
+    <div class="card reveal" style="text-align:center;border:1px solid rgba(63,224,197,0.3);margin-bottom:0.75rem;padding:1.3rem;">
+      <p style="font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:#71717A;margin-bottom:0.3rem;">Example £40k Month 3 Run-Rate</p>
+      <div class="stat-big glow-pulse" style="font-size:3.2rem;">£40,000</div>
+      <p style="font-size:0.72rem;color:#A1A1AA;margin-top:0.4rem;">per month — example only. Final guarantee target is set after the audit.</p>
+    </div>
+
+    <!-- EXAMPLE OF HOW £40K CAN HAPPEN -->
+    <div class="card card-accent reveal" style="margin-bottom:0.6rem;">
+      <div style="font-family:'Archivo Black',sans-serif;font-size:0.78rem;color:#3FE0C5;margin-bottom:0.6rem;">EXAMPLE OF HOW £40K CAN HAPPEN</div>
+
+      <div style="margin-bottom:0.7rem;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-size:0.78rem;color:#D4D4D8;">Automated SMS flows</span>
+          <span style="font-family:'Archivo Black',sans-serif;font-size:0.95rem;color:#3FE0C5;">+£8,000</span>
+        </div>
+        <div class="row-bar"><div class="row-bar-fill" data-width="80"></div></div>
+        <p style="font-size:0.7rem;color:#71717A;margin-top:4px;">Reorder reminders and win-backs on your current list add about £8k more per month</p>
+      </div>
+
+      <div style="margin-bottom:0.7rem;">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-size:0.78rem;color:#D4D4D8;">Creator-led paid acquisition</span>
+          <span style="font-family:'Archivo Black',sans-serif;font-size:0.95rem;color:#3FE0C5;">+£9,000</span>
+        </div>
+        <div class="row-bar"><div class="row-bar-fill" data-width="65"></div></div>
+        <p style="font-size:0.7rem;color:#71717A;margin-top:4px;">New customers from creator ads — £2,000 per month ad spend targeting about 4.5× return by scale phase</p>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:baseline;">
+          <span style="font-size:0.78rem;color:#D4D4D8;">List growth compounding</span>
+          <span style="font-family:'Archivo Black',sans-serif;font-size:0.95rem;color:#3FE0C5;">+£3,000</span>
+        </div>
+        <div class="row-bar"><div class="row-bar-fill" data-width="50"></div></div>
+        <p style="font-size:0.7rem;color:#71717A;margin-top:4px;">List growth adds extra sales on top as more people enter the system each month</p>
+      </div>
+    </div>
+
+    <p style="font-size:0.62rem;color:#52525B;text-align:center;" class="reveal">Example only. Final target is set after the audit and baseline review.</p>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<!-- SLIDE 4: AD SPEND PLAN -->
+<!-- ───────────────────────────────────────────── -->
+<div class="slide" data-slide="4">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:280px;height:280px;top:-70px;right:-50px;background:#3FE0C5;opacity:0.08;"></div>
+    <div class="blob" style="width:200px;height:200px;bottom:-50px;left:-40px;background:#E07B5C;opacity:0.07;"></div>
+  </div>
+  <div class="content safe-bottom">
+    <span class="label reveal">04 / 08</span>
+    <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:1.6rem;color:#3FE0C5;margin-bottom:0.25rem;line-height:1.2;">AD SPEND PLAN</h2>
+    <p class="reveal" style="font-size:0.8rem;color:#71717A;margin-bottom:1.1rem;">Your money. Your accounts. Spend only scales when results prove it.</p>
+
+    <!-- Month 1 -->
+    <div class="card card-accent reveal">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+        <div style="font-family:'Archivo Black',sans-serif;font-size:0.85rem;">Month 1 — Test</div>
+        <div style="font-family:'Archivo Black',sans-serif;font-size:1.1rem;color:#3FE0C5;">£500</div>
+      </div>
+      <ul style="font-size:0.76rem;color:#A1A1AA;padding-left:1rem;line-height:1.9;margin:0;">
+        <li>2 creators briefed and gifted product</li>
+        <li>Each creates 2–3 short videos</li>
+        <li>Run as spark ads through their accounts</li>
+        <li>Goal: find 1 hook and 1 creator that converts</li>
+      </ul>
+    </div>
+
+    <!-- Month 2 -->
+    <div class="card reveal" style="border-left:3px solid rgba(63,224,197,0.5);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+        <div style="font-family:'Archivo Black',sans-serif;font-size:0.85rem;">Month 2 — Validate</div>
+        <div style="font-family:'Archivo Black',sans-serif;font-size:1.1rem;color:#3FE0C5;">£1,500</div>
+      </div>
+      <ul style="font-size:0.76rem;color:#A1A1AA;padding-left:1rem;line-height:1.9;margin:0;">
+        <li>Scale winning creative to £1,000</li>
+        <li>Add 1 new creator with £500 test budget</li>
+        <li>Kill what isn't working — no waste</li>
+        <li>Target: £5+ return for every £1 spent</li>
+      </ul>
+    </div>
+
+    <!-- Month 3 -->
+    <div class="card reveal" style="border-left:3px solid rgba(63,224,197,0.3);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+        <div style="font-family:'Archivo Black',sans-serif;font-size:0.85rem;">Month 3 — Scale</div>
+        <div style="font-family:'Archivo Black',sans-serif;font-size:1.1rem;color:#3FE0C5;">£2,000</div>
+      </div>
+      <ul style="font-size:0.76rem;color:#A1A1AA;padding-left:1rem;line-height:1.9;margin:0;">
+        <li>Push budget behind proven winners only</li>
+        <li>Fresh creative variations to prevent fatigue</li>
+        <li>New customers flow into automated SMS</li>
+        <li>Target: £10,000 in new customer revenue</li>
+      </ul>
+    </div>
+
+    <div class="reveal" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:10px;padding:0.8rem;margin-top:0.25rem;display:flex;justify-content:space-between;align-items:center;">
+      <span style="font-size:0.75rem;color:#71717A;">Total ad spend over 90 days</span>
+      <span style="font-family:'Archivo Black',sans-serif;font-size:1rem;color:#FAFAFA;">£4,000</span>
+    </div>
+    <p class="reveal" style="font-size:0.68rem;color:#52525B;text-align:center;margin-top:0.5rem;">Paid direct to ad platforms. Never touched by the Contractor.</p>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<!-- SLIDE 5: WHAT I'M BUILDING -->
+<!-- ───────────────────────────────────────────── -->
+<div class="slide" data-slide="5">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:280px;height:280px;top:-70px;right:-50px;background:#3FE0C5;opacity:0.07;"></div>
+    <div class="blob" style="width:180px;height:180px;bottom:-40px;left:-30px;background:#E07B5C;opacity:0.07;"></div>
+  </div>
+  <div class="content safe-bottom">
+    <span class="label reveal">05 / 08</span>
+    <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:1.6rem;color:#3FE0C5;margin-bottom:0.25rem;line-height:1.2;">WHAT I'M BUILDING</h2>
+    <p class="reveal" style="font-size:0.8rem;color:#71717A;margin-bottom:1.1rem;">A system that runs while you sleep.</p>
+    <div class="card card-accent reveal">
+      <div style="font-size:1rem;margin-bottom:0.3rem;">📱 SMS ENGINE, AUTOMATED</div>
+      <p style="font-size:0.78rem;color:#A1A1AA;line-height:1.6;">Welcome messages, abandoned basket reminders, post-purchase follow-ups, reorder nudges, and win-back messages — all on GoHighLevel. Runs 24/7 with no manual work.</p>
+    </div>
+    <div class="card card-accent reveal">
+      <div style="font-size:1rem;margin-bottom:0.3rem;">📋 UK-LEGAL FROM DAY ONE</div>
+      <p style="font-size:0.78rem;color:#A1A1AA;line-height:1.6;">Full contact list consent audit in Week 1. Anyone without a clear "yes" gets a simple re-permission message before any automated texts go out.</p>
+    </div>
+    <div class="card card-accent reveal">
+      <div style="font-size:1rem;margin-bottom:0.3rem;">📈 CREATOR ADS (NOT BRAND ADS)</div>
+      <p style="font-size:0.78rem;color:#A1A1AA;line-height:1.6;">Short videos run through creator accounts — not yours. This is how brands in this space stay live on paid social. See the ad spend plan for the full ramp-up.</p>
+    </div>
+    <div class="card card-accent reveal">
+      <div style="font-size:1rem;margin-bottom:0.3rem;">📊 ONE WEEKLY REPORT</div>
+      <p style="font-size:0.78rem;color:#A1A1AA;line-height:1.6;">SMS revenue, ad spend, return on spend, list size. Plain English. Every week.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<!-- SLIDE 6: THE OFFER -->
+<!-- ───────────────────────────────────────────── -->
+<div class="slide" data-slide="6">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:300px;height:300px;top:-80px;right:-60px;background:#3FE0C5;opacity:0.09;"></div>
+    <div class="blob" style="width:200px;height:200px;bottom:-50px;left:-30px;background:#F2F4F7;opacity:0.06;"></div>
+  </div>
+  <div class="content safe-bottom">
+    <span class="label reveal">06 / 08</span>
+    <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:1.6rem;color:#3FE0C5;margin-bottom:0.25rem;line-height:1.2;">THE OFFER</h2>
+    <p class="reveal" style="font-size:0.8rem;color:#71717A;margin-bottom:1.1rem;">Build it. Run it. Hand you the keys.</p>
+
+    <div class="card reveal" style="border:1px solid rgba(63,224,197,0.3);margin-bottom:0.75rem;">
+      <div style="font-family:'Archivo Black',sans-serif;font-size:2rem;color:#3FE0C5;">£4,000</div>
+      <div style="font-size:0.7rem;color:#71717A;margin-bottom:0.7rem;">one-off setup · Weeks 1–3</div>
+      <ul style="font-size:0.78rem;color:#A1A1AA;padding-left:1rem;line-height:2;">
+        <li>Contact list audit + UK consent check</li>
+        <li>GHL automation flows built and tested</li>
+        <li>Website pages tightened and tracking set up</li>
+        <li>Ad accounts opened in your name</li>
+      </ul>
+    </div>
+    <div class="card reveal" style="margin-bottom:0.75rem;">
+      <div style="font-family:'Archivo Black',sans-serif;font-size:2rem;color:#3FE0C5;">£2,500 per month</div>
+      <div style="font-size:0.7rem;color:#71717A;margin-bottom:0.7rem;">3-month management · Months 1–3</div>
+      <ul style="font-size:0.78rem;color:#A1A1AA;padding-left:1rem;line-height:2;">
+        <li>Daily flow and campaign management</li>
+        <li>Weekly creative and copy updates</li>
+        <li>10%+ monthly list growth</li>
+        <li>Weekly plain-English dashboard</li>
+      </ul>
+    </div>
+
+    <!-- Cost summary table -->
+    <div class="card reveal" style="padding:0.9rem;margin-bottom:0;">
+      <div style="font-family:'Archivo Black',sans-serif;font-size:0.72rem;color:#71717A;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.6rem;">Full 90-Day Cost Breakdown</div>
+      <div style="font-size:0.78rem;color:#A1A1AA;display:flex;flex-direction:column;gap:0.45rem;">
+        <div style="display:flex;justify-content:space-between;"><span>Setup fee</span><span style="color:#FAFAFA;">£4,000</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Management</span><span style="color:#FAFAFA;">£2,500 per month</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Ad spend (your accounts)</span><span style="color:#FAFAFA;">£4,000</span></div>
+        <div style="height:1px;background:rgba(255,255,255,0.08);margin:0.2rem 0;"></div>
+        <div style="display:flex;justify-content:space-between;font-family:'Archivo Black',sans-serif;"><span style="color:#FAFAFA;">Month 1 cash outlay</span><span style="color:#3FE0C5;">£7,000</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.7rem;"><span style="color:#71717A;">Projected Month 3 revenue</span><span style="color:#3FE0C5;">£40,000/mo</span></div><div style="display:flex;justify-content:space-between;font-size:0.7rem;"><span style="color:#71717A;">90-day all-in if all 3 months continue</span><span style="color:#FAFAFA;">£15,500</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<!-- SLIDE 7: THE GUARANTEE -->
+<!-- ───────────────────────────────────────────── -->
+<div class="slide" data-slide="7">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:320px;height:320px;top:-90px;left:-60px;background:#3FE0C5;opacity:0.1;"></div>
+    <div class="blob" style="width:220px;height:220px;bottom:-60px;right:-40px;background:#E07B5C;opacity:0.08;"></div>
+  </div>
+  <canvas class="particle-canvas-ambient"></canvas>
+  <div class="content safe-bottom">
+    <span class="label reveal">07 / 08</span>
+    <h2 class="reveal" style="font-family:'Archivo Black',sans-serif;font-size:1.6rem;color:#3FE0C5;margin-bottom:0.25rem;line-height:1.2;">THE GUARANTEE</h2>
+    <p class="reveal" style="font-size:0.8rem;color:#71717A;margin-bottom:1.1rem;">Free management continues until the revenue floor is reached.</p>
+    <div class="card reveal" style="margin-bottom:0.75rem;">
+      <div style="font-family:'Archivo Black',sans-serif;font-size:0.8rem;color:#3FE0C5;margin-bottom:0.5rem;">THE TARGET</div>
+      <p style="font-size:0.82rem;color:#D4D4D8;line-height:1.7;">£40,000 per month in net revenue by the end of Month 3 — that's 2× your current £20k. Measured on the previous 30 days on the last day of Month 3.</p>
+    </div>
+    <div class="card reveal" style="margin-bottom:0.75rem;">
+      <div style="font-family:'Archivo Black',sans-serif;font-size:0.8rem;color:#3FE0C5;margin-bottom:0.5rem;">CONDITIONS (PLAIN ENGLISH)</div>
+      <ul style="font-size:0.78rem;color:#A1A1AA;padding-left:1rem;line-height:2;margin:0;">
+        <li>Ad budget funded on time each month</li>
+        <li>Products and prices stay the same</li>
+        <li>Texts and ads not paused for more than a week</li>
+        <li>At least 500 contacts with proper UK consent</li>
+      </ul>
+    </div>
+    <div class="grid2">
+      <div class="card card-green reveal" style="margin-bottom:0;">
+        <div style="font-family:'Archivo Black',sans-serif;font-size:0.75rem;color:#3FE0C5;margin-bottom:0.3rem;">✓ IF WE HIT IT</div>
+        <p style="font-size:0.74rem;color:#A1A1AA;line-height:1.5;">Carry on at £2,500 per month, or take the playbook and run it yourself.</p>
+      </div>
+      <div class="card card-orange reveal" style="margin-bottom:0;">
+        <div style="font-family:'Archivo Black',sans-serif;font-size:0.75rem;color:#E07B5C;margin-bottom:0.3rem;">✗ IF WE MISS IT</div>
+        <p style="font-size:0.74rem;color:#A1A1AA;line-height:1.5;">Management stays free after Month 3 until the business reaches £40,000 per month. You keep every account, flow, and the playbook.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── -->
+<!-- SLIDE 8: NEXT STEPS -->
+<!-- ───────────────────────────────────────────── -->
+<div class="slide title-slide" data-slide="8">
+  <div class="gradient-mesh">
+    <div class="blob" style="width:360px;height:360px;top:-100px;right:-80px;background:#3FE0C5;opacity:0.13;"></div>
+    <div class="blob" style="width:260px;height:260px;bottom:-70px;left:-50px;background:#E07B5C;opacity:0.09;"></div>
+    <div class="blob" style="width:160px;height:160px;top:35%;left:12%;background:#F2F4F7;opacity:0.06;"></div>
+  </div>
+  <canvas class="particle-canvas"></canvas>
+  <div class="content" style="text-align:center;padding-bottom:5rem;">
+    <div style="font-size:64px;animation:float 3s ease-in-out infinite;margin-bottom:0.8rem;" class="reveal">🚀</div>
+    <h1 class="reveal grad-text" style="font-family:'Archivo Black',sans-serif;font-size:clamp(1.8rem,7vw,2.6rem);line-height:1.15;margin-bottom:0.8rem;">BUILD IT. RUN IT.<br>PROVE IT IN 90 DAYS.</h1>
+    <p class="reveal" style="font-size:0.78rem;color:#71717A;margin-bottom:1.6rem;line-height:1.7;">£4,000 setup · £2,500 per month · £4,000 ad spend<br>Total all-in: £15,500 · Target: £40,000/mo by Month 3</p>
+    <div style="display:flex;flex-direction:column;gap:0.65rem;max-width:360px;margin:0 auto;">
+      <div class="card reveal" style="display:flex;align-items:flex-start;gap:0.8rem;text-align:left;margin-bottom:0;">
+        <div style="font-family:'Archivo Black',sans-serif;font-size:1.5rem;color:#3FE0C5;flex-shrink:0;line-height:1;">01</div>
+        <div>
+          <div style="font-family:'Archivo Black',sans-serif;font-size:0.85rem;margin-bottom:0.2rem;">Sign</div>
+          <p style="font-size:0.74rem;color:#71717A;line-height:1.5;margin:0;">One contract. All accounts in your name from day one.</p>
+        </div>
+      </div>
+      <div class="card reveal" style="display:flex;align-items:flex-start;gap:0.8rem;text-align:left;margin-bottom:0;">
+        <div style="font-family:'Archivo Black',sans-serif;font-size:1.5rem;color:#3FE0C5;flex-shrink:0;line-height:1;">02</div>
+        <div>
+          <div style="font-family:'Archivo Black',sans-serif;font-size:0.85rem;margin-bottom:0.2rem;">Build</div>
+          <p style="font-size:0.74rem;color:#71717A;line-height:1.5;margin:0;">Weeks 1–3: list audited, GHL flows live, website tightened, ads ready.</p>
+        </div>
+      </div>
+      <div class="card reveal" style="display:flex;align-items:flex-start;gap:0.8rem;text-align:left;margin-bottom:0;">
+        <div style="font-family:'Archivo Black',sans-serif;font-size:1.5rem;color:#3FE0C5;flex-shrink:0;line-height:1;">03</div>
+        <div>
+          <div style="font-family:'Archivo Black',sans-serif;font-size:0.85rem;margin-bottom:0.2rem;">Run</div>
+          <p style="font-size:0.74rem;color:#71717A;line-height:1.5;margin:0;">Months 1–3: daily management, weekly reports, list growing every month.</p>
+        </div>
+      </div>
+    </div>
+    <div class="reveal" style="margin-top:1.5rem;">
+      <p style="font-size:0.75rem;color:#52525B;">Thomas Castellanos</p>
+      <a href="mailto:mogloleaders@gmail.com" style="font-size:0.72rem;color:#3FE0C5;text-decoration:none;">mogloleaders@gmail.com</a>
+    </div>
+  </div>
+</div>
+
+</div><!-- end deck -->
+
+<div class="nav-controls">
+  <button class="nav-btn" onclick="changeSlide(-1)">&#8249;</button>
+  <div class="slide-dots" id="dots"></div>
+  <button class="nav-btn" onclick="changeSlide(1)">&#8250;</button>
+  <span class="slide-counter" id="counter">1 / 8</span>
+</div>
+
+<script>
+  let current = 1;
+  const total = document.querySelectorAll('.slide').length;
+  const dotsContainer = document.getElementById('dots');
+  const counterEl = document.getElementById('counter');
+  for (let i = 1; i <= total; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'dot' + (i === 1 ? ' active' : '');
+    dot.onclick = () => goToSlide(i);
+    dotsContainer.appendChild(dot);
+  }
+  function goToSlide(n) {
+    const prev = document.querySelector('.slide.active');
+    const next = document.querySelector(`.slide[data-slide="${n}"]`);
+    if (prev) prev.classList.remove('active');
+    if (next) { next.classList.add('active'); animateSlide(next); }
+    current = n; updateNav();
+  }
+  function changeSlide(dir) { let n = current + dir; if (n < 1) n = total; if (n > total) n = 1; goToSlide(n); }
+  function updateNav() {
+    document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i + 1 === current));
+    counterEl.textContent = current + ' / ' + total;
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); changeSlide(1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); changeSlide(-1); }
+  });
+  let touchStartX = 0, touchStartY = 0;
+  document.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; touchStartY = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchend', e => {
+    const dx = touchStartX - e.changedTouches[0].clientX;
+    const dy = Math.abs(touchStartY - e.changedTouches[0].clientY);
+    if (Math.abs(dx) > 40 && dy < 60) changeSlide(dx > 0 ? 1 : -1);
+  }, { passive: true });
+  function animateSlide(slide) {
+    slide.querySelectorAll('.reveal').forEach((el, i) => {
+      el.style.transition = 'none'; el.style.opacity = '0'; el.style.transform = 'translateY(16px)'; el.offsetHeight;
+      el.style.transition = `opacity 0.32s ease ${i * 0.07}s, transform 0.32s ease ${i * 0.07}s`;
+      el.style.opacity = '1'; el.style.transform = 'translateY(0)';
+    });
+    // animate bar fills
+    slide.querySelectorAll('.row-bar-fill:not(.bar-done)').forEach((bar, i) => {
+      bar.classList.add('bar-done');
+      const w = bar.dataset.width || '50';
+      bar.style.width = '0%';
+      bar.style.transition = `width 0.7s ease ${0.4 + i * 0.12}s`;
+      bar.offsetHeight;
+      bar.style.width = w + '%';
+    });
+    initParticlesOnSlide(slide);
+  }
+  function initParticlesOnSlide(slide) {
+    slide.querySelectorAll('.particle-canvas:not(.pc-init)').forEach(c => { c.classList.add('pc-init'); initParticles(c, true, 40); });
+    slide.querySelectorAll('.particle-canvas-ambient:not(.pc-init)').forEach(c => { c.classList.add('pc-init'); initParticles(c, false, 16); });
+  }
+  function initParticles(canvas, interactive, count) {
+    const ctx = canvas.getContext('2d');
+    canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight;
+    const particles = Array.from({ length: count }, () => ({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
+      size: Math.random() * 2 + 0.6, alpha: Math.random() * 0.3 + 0.08
+    }));
+    (function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width; if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height; if (p.y > canvas.height) p.y = 0;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(63,224,197,${p.alpha})`; ctx.fill();
+      });
+      requestAnimationFrame(animate);
+    })();
+  }
+  document.addEventListener('mousemove', e => {
+    const s = document.querySelector('.mouse-spotlight');
+    if (s) s.style.background = `radial-gradient(500px circle at ${e.clientX}px ${e.clientY}px, rgba(63,224,197,0.04), transparent 40%)`;
+  });
+  try { animateSlide(document.querySelector('.slide.active')); } catch(e) {}
+</script>
+</body>
+</html>
